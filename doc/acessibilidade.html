@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de acessibilidade — Missão China 2026 (o jogo)</title>
+<style>
+  :root {
+    --bg: #fbfbf7;
+    --surface: #f2f3ee;
+    --surface-2: #e8eae2;
+    --line: #d3d7cc;
+    --text: #1a1f1a;
+    --muted: #4d574d;
+    --accent: #2c5f2d;
+    --erro: #a3231f;
+    --alerta: #7a5200;
+    --ok: #1c6b34;
+    --erro-bg: #fbe9e8;
+    --alerta-bg: #fbf2dc;
+    --ok-bg: #e4f4e8;
+    --mono: ui-monospace, "SF Mono", "Courier New", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f130f;
+      --surface: #171d17;
+      --surface-2: #1e261e;
+      --line: #303a30;
+      --text: #e9ede7;
+      --muted: #a7b3a5;
+      --accent: #9bbc0f;
+      --erro: #ff9c94;
+      --alerta: #e0b64a;
+      --ok: #7fd18f;
+      --erro-bg: #2a1614;
+      --alerta-bg: #251d0c;
+      --ok-bg: #13251a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f130f; --surface: #171d17; --surface-2: #1e261e; --line: #303a30;
+    --text: #e9ede7; --muted: #a7b3a5; --accent: #9bbc0f; --erro: #ff9c94;
+    --alerta: #e0b64a; --ok: #7fd18f; --erro-bg: #2a1614; --alerta-bg: #251d0c; --ok-bg: #13251a;
+  }
+  :root[data-theme="light"] {
+    --bg: #fbfbf7; --surface: #f2f3ee; --surface-2: #e8eae2; --line: #d3d7cc;
+    --text: #1a1f1a; --muted: #4d574d; --accent: #2c5f2d; --erro: #a3231f;
+    --alerta: #7a5200; --ok: #1c6b34; --erro-bg: #fbe9e8; --alerta-bg: #fbf2dc; --ok-bg: #e4f4e8;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem 6rem; }
+
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.2; margin: 0 0 .4rem; letter-spacing: -.02em; }
+  h2 {
+    font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.25;
+    margin: 3.5rem 0 .3rem; padding-top: 1.4rem; border-top: 2px solid var(--line);
+    letter-spacing: -.01em;
+  }
+  h3 { font-size: clamp(1.02rem, 2.2vw, 1.18rem); margin: 2.2rem 0 .5rem; }
+  h4 { font-size: 1rem; margin: 1.5rem 0 .35rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+  p, li { font-size: 1rem; }
+  .lede { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.5rem; }
+  .kicker { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .5rem; }
+  .sub { color: var(--muted); font-size: .92rem; }
+
+  code, .mono { font-family: var(--mono); font-size: .88em; }
+  code { background: var(--surface-2); padding: .1em .35em; border-radius: 3px; word-break: break-word; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.15rem 1.25rem; margin: 1.2rem 0; }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  .veredito { border-left: 5px solid var(--accent); }
+  .grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin: 1.5rem 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .stat b { display: block; font-size: 1.9rem; line-height: 1.1; font-family: var(--mono); letter-spacing: -.03em; }
+  .stat span { display: block; font-size: .88rem; color: var(--muted); margin-top: .3rem; }
+  .stat.g b { color: var(--ok); } .stat.r b { color: var(--erro); } .stat.a b { color: var(--alerta); }
+
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase; padding: .14em .5em .18em;
+    border-radius: 4px; border: 1px solid currentColor; white-space: nowrap;
+  }
+  .t-blq { color: var(--erro); background: var(--erro-bg); }
+  .t-alt { color: var(--alerta); background: var(--alerta-bg); }
+  .t-med { color: var(--muted); background: var(--surface-2); }
+  .t-ok  { color: var(--ok); background: var(--ok-bg); }
+
+  .scroll { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: .92rem; }
+  caption { text-align: left; padding: .8rem 1rem; color: var(--muted); font-size: .88rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+  th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { background: var(--surface-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-family: var(--mono); white-space: nowrap; }
+  .falha { color: var(--erro); font-weight: 700; }
+  .passa { color: var(--ok); }
+
+  ul.clean { list-style: none; padding-left: 0; }
+  ul.clean li { padding-left: 1.5rem; position: relative; margin-bottom: .55rem; }
+  ul.clean li::before { position: absolute; left: 0; font-family: var(--mono); font-weight: 700; }
+  ul.sim li::before { content: "✔"; color: var(--ok); }
+  ul.nao li::before { content: "✕"; color: var(--erro); }
+  ul.seta li::before { content: "→"; color: var(--accent); }
+
+  pre {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 1rem; overflow-x: auto; font-family: var(--mono); font-size: .84rem; line-height: 1.55;
+  }
+  pre b { color: var(--erro); }
+  pre i { color: var(--muted); font-style: normal; }
+
+  details { border: 1px solid var(--line); border-radius: 10px; padding: .3rem 1rem; margin: 1rem 0; background: var(--surface); }
+  summary { cursor: pointer; padding: .7rem 0; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: .8rem; }
+
+  .faixa { border-left: 5px solid var(--line); padding-left: 1.1rem; margin: 2rem 0; }
+  .faixa.f1 { border-color: var(--ok); }
+  .faixa.f2 { border-color: var(--accent); }
+  .faixa.f3 { border-color: var(--alerta); }
+  .faixa.f4 { border-color: var(--erro); }
+  .faixa h3 { margin-top: 0; }
+
+  .nota { font-size: .9rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: .9rem; margin: 1.2rem 0; }
+
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 2px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+  .toc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; }
+  .toc ol { margin: .4rem 0 0; padding-left: 1.3rem; }
+  .toc li { margin-bottom: .25rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .card, .stat, pre, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="kicker">Laudo técnico · WCAG 2.2 nível AA</p>
+<h1>Acessibilidade do jogo <em>Missão China 2026</em></h1>
+<p class="lede">
+  Diagnóstico do que o jogo já contempla, do que não contempla, e de quanto custa
+  cada correção — para decidir o que vale a pena implementar.
+</p>
+
+<div class="card toc">
+  <strong>Neste documento</strong>
+  <ol>
+    <li><a href="#veredito">Veredito</a> — a leitura de uma tela</li>
+    <li><a href="#metodo">Método e escopo</a> — e o que este laudo <em>não</em> cobre</li>
+    <li><a href="#contempla">O que o jogo já contempla</a></li>
+    <li><a href="#nao-contempla">O que o jogo não contempla</a></li>
+    <li><a href="#contraste">Contraste de cores</a> — medições</li>
+    <li><a href="#navegador">O que foi medido em navegador real</a></li>
+    <li><a href="#matriz">Matriz impacto × esforço</a> — a ferramenta de decisão</li>
+    <li><a href="#recomendacao">Recomendação</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="veredito">1. Veredito</h2>
+
+<div class="card veredito">
+  <p style="margin-top:0"><strong>O feedback está correto, mas o quadro é melhor do que parece.</strong></p>
+  <p>
+    O jogo tomou, na origem, a decisão arquitetural certa: o mundo é desenhado em
+    <code>&lt;canvas&gt;</code>, mas <strong>o texto narrativo vive no DOM</strong> como texto
+    de verdade (<code>js/game.js:8-10</code>). O conteúdo educacional — a carga útil
+    do projeto — não é pixel. Isso é raro em jogos de canvas e é o que torna a
+    correção viável em dias, e não em meses.
+  </p>
+  <p>
+    Há <strong>seis bloqueios reais</strong>, e o mais grave é o primeiro: quem usa
+    leitor de tela <strong>não consegue nem começar o jogo</strong>. Mas quatro dos
+    seis se resolvem com pouquíssimas linhas de código.
+  </p>
+  <p style="margin-bottom:0">
+    Há também um <strong>caminho estratégico que já existe</strong> e que a norma
+    reconhece — descrito na <a href="#recomendacao">seção 8</a>. Ele é o que separa
+    "projeto de semanas" de "trabalho de dois dias".
+  </p>
+</div>
+
+<div class="grid">
+  <div class="stat r"><b>6</b><span>bloqueios — impedem o uso, sem contorno possível</span></div>
+  <div class="stat a"><b>11</b><span>lacunas altas — degradam bastante o uso</span></div>
+  <div class="stat"><b>12</b><span>lacunas médias — atrito, não impedimento</span></div>
+  <div class="stat g"><b>25</b><span>práticas já corretas — a preservar</span></div>
+</div>
+
+<h3>Os seis bloqueios</h3>
+<div class="scroll">
+<table>
+  <caption>Achados que impedem o uso do jogo por alguém com deficiência. Todos verificados no código; os marcados com ◆ também foram medidos em navegador.</caption>
+  <thead>
+    <tr><th scope="col">#</th><th scope="col">O que acontece</th><th scope="col">Onde</th><th scope="col">WCAG</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">1 ◆</th>
+      <td><strong>O jogo não pode ser iniciado com leitor de tela.</strong> A tela de título inteira — inclusive os itens <em>NOVO JOGO</em> e <em>CONTINUAR</em> — só existe como pixel no canvas.</td>
+      <td class="mono">game.js:1332-1380<br>(menu em :1371)</td>
+      <td class="mono">1.1.1</td>
+    </tr>
+    <tr>
+      <th scope="row">2</th>
+      <td><strong>Nada é anunciado.</strong> Não existe uma única região <code>aria-live</code> no projeto. Diálogo, chip de objetivo e avisos mudam em silêncio absoluto.</td>
+      <td class="mono">game.js:402, 1456, 1470</td>
+      <td class="mono">4.1.3</td>
+    </tr>
+    <tr>
+      <th scope="row">3 ◆</th>
+      <td><strong>O Diário de Bordo não rola pelo teclado.</strong> São 3.073&nbsp;px de conteúdo em 844&nbsp;px de tela; setas e espaço são cancelados globalmente, e o <code>body</code> é <code>overflow:hidden</code>. Mais de 2.200&nbsp;px ficam inalcançáveis.</td>
+      <td class="mono">game.js:1718-1719<br>css:33, 618</td>
+      <td class="mono">2.1.1</td>
+    </tr>
+    <tr>
+      <th scope="row">4 ◆</th>
+      <td><strong>A música não pode ser desligada na tela de título</strong> — e a preferência de silêncio da sessão anterior é ignorada. Ver a cadeia de prova na <a href="#navegador">seção 6</a>.</td>
+      <td class="mono">game.js:1723-1733<br>game.js:2033-2036</td>
+      <td class="mono">1.4.2</td>
+    </tr>
+    <tr>
+      <th scope="row">5</th>
+      <td><strong>O zoom está bloqueado por três caminhos independentes:</strong> <code>user-scalable=no</code>, <code>maximum-scale=1</code> e <code>touch-action:none</code>.</td>
+      <td class="mono">index.html:5<br>css:38, 33</td>
+      <td class="mono">1.4.4 / 1.4.10</td>
+    </tr>
+    <tr>
+      <th scope="row">6</th>
+      <td><strong>O minimapa anuncia um botão que o teclado nunca alcança.</strong> Tem <code>role="button"</code>, mas sem <code>tabindex</code> e sem tecla. Uma promessa de ARIA quebrada é pior que ARIA nenhuma.</td>
+      <td class="mono">index.html:38<br>game.js:1859</td>
+      <td class="mono">2.1.1 / 4.1.2</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="card">
+  <h4 style="margin-top:0">A evidência mais direta</h4>
+  <p class="sub" style="margin-top:0">
+    Esta é a árvore de acessibilidade completa da tela de título, capturada em
+    Chromium via CDP — literalmente tudo o que um leitor de tela encontra ao abrir o jogo:
+  </p>
+<pre>
+RootWebArea   "Missão China 2026 — O Jogo"
+ ├─ Canvas    <b>(sem nome, sem descrição, sem alternativa)</b>
+ └─ link      "📖 Ler o relatório completo"
+
+<i>Três nós. Nenhum menu. Nenhum "NOVO JOGO". Nenhum "CONTINUAR".
+E exatamente um elemento focável em toda a tela: o link de saída.</i>
+</pre>
+  <p style="margin-bottom:0">
+    <strong>Repare no que isso significa.</strong> O único caminho que um leitor de tela
+    encontra hoje na tela de título é o link para o relatório em texto — que é a versão
+    acessível do mesmo conteúdo. O jogo já leva essa pessoa ao lugar certo,
+    por acidente. A <a href="#recomendacao">recomendação</a> parte daí.
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="metodo">2. Método e escopo</h2>
+
+<p>
+  Auditoria contra <strong>WCAG 2.2, nível AA</strong>, combinando leitura integral do
+  código com medição em navegador real.
+</p>
+
+<h3>O que foi auditado</h3>
+<div class="scroll">
+<table>
+  <caption>O jogo tem ~5.800 linhas próprias, sem framework e sem dependências.</caption>
+  <thead><tr><th scope="col">Arquivo</th><th scope="col">Linhas</th><th scope="col">Papel</th></tr></thead>
+  <tbody>
+    <tr><th scope="row" class="mono">index.html</th><td class="num">96</td><td>Estrutura: canvas + interface em DOM</td></tr>
+    <tr><th scope="row" class="mono">css/style.css</th><td class="num">848</td><td>Toda a interface, mobile-first</td></tr>
+    <tr><th scope="row" class="mono">js/game.js</th><td class="num">2.099</td><td>Engine: entrada, foco, diálogo, HUD, save</td></tr>
+    <tr><th scope="row" class="mono">js/data.js</th><td class="num">1.349</td><td>Conteúdo narrativo e fatiamento de falas</td></tr>
+    <tr><th scope="row" class="mono">js/maps.js</th><td class="num">577</td><td>Mapas, colisão, categorias do minimapa</td></tr>
+    <tr><th scope="row" class="mono">js/sprites.js</th><td class="num">564</td><td>Arte procedural e as duas paletas</td></tr>
+    <tr><th scope="row" class="mono">js/audio.js</th><td class="num">279</td><td>Trilha e efeitos via Web Audio</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="nota">
+  Os arquivos <code>missao-china-*.html</code> na raiz <strong>não são versões do jogo</strong> —
+  são o relatório de origem, de autoria do Guilherme. Ficam fora do escopo desta auditoria,
+  com uma exceção deliberada: eles reaparecem na <a href="#recomendacao">recomendação</a>,
+  como parte da solução.
+</p>
+
+<h3>O que este laudo <em>não</em> cobre</h3>
+<p>Declarar o limite faz parte da honestidade do diagnóstico. Ficaram de fora:</p>
+<ul class="clean nao">
+  <li><strong>Teste com pessoas com deficiência.</strong> Nenhuma auditoria técnica substitui isso. Um jogo pode passar em todos os critérios automatizáveis e ainda ser insuportável de usar.</li>
+  <li><strong>Leitores de tela reais.</strong> As medições usaram a árvore de acessibilidade do Chromium, que é o que NVDA, VoiceOver e TalkBack consomem — mas cada um interpreta essa árvore de um jeito. O comportamento real pode divergir.</li>
+  <li><strong>iOS e Android de verdade.</strong> As medições rodaram em Chromium desktop com viewport emulado. O Safari do iPhone, por exemplo, ignora <code>user-scalable=no</code> desde o iOS 10 — lá o bloqueio nº 5 não se manifesta.</li>
+  <li><strong>Deficiência cognitiva e neurodivergência.</strong> Carga de leitura, densidade de informação e ritmo não são avaliáveis por inspeção de código.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="contempla">3. O que o jogo já contempla</h2>
+
+<p>
+  Esta não é uma seção de cortesia. Ela define a <strong>linha de base que as correções
+  não podem quebrar</strong> — e mostra que acessibilidade não foi ignorada no projeto,
+  foi coberta em algumas frentes e deixada em branco em outras.
+</p>
+
+<h3>A decisão que viabiliza tudo</h3>
+<div class="card">
+  <p style="margin-top:0">
+    <code>js/game.js:8-10</code> documenta a separação: <em>o mundo é desenhado no canvas;
+    a interface (diálogo, HUD, diário) vive no DOM.</em>
+  </p>
+  <p style="margin-bottom:0">
+    Consequência prática: as falas (<code>game.js:402</code>), o chip de objetivo
+    (<code>:1456</code>), os avisos (<code>:1470</code>) e o Diário inteiro
+    (<code>:1605</code>) são nós de texto. <strong>Medido:</strong> o Diário de Bordo
+    aberto produz <strong>187 nós</strong> na árvore de acessibilidade, com cabeçalhos
+    reais (<em>Mapa</em>, <em>Roteiro</em>, <em>Álbum de fotos</em>, <em>Fichas · 0/21</em>,
+    <em>Controles</em>), listas e botões nomeados. É conteúdo genuinamente legível
+    por leitor de tela.
+  </p>
+</div>
+
+<h3>Estrutura e semântica</h3>
+<ul class="clean sim">
+  <li><code>index.html:2, 9</code> — <code>lang="pt-BR"</code> e <code>&lt;title&gt;</code> descritivo.</li>
+  <li><code>index.html:33, 64, 78, 79</code> — os quatro controles de ícone são <code>&lt;button&gt;</code> reais com <code>aria-label</code> em português. Medido: aparecem na árvore como <em>"Diário de bordo"</em>, <em>"Sair da conversa"</em>, <em>"correr"</em>, <em>"interagir"</em>.</li>
+  <li><code>index.html:62</code> — <code>aria-hidden="true"</code> no retrato decorativo. Decisão correta e deliberada.</li>
+  <li><code>index.html:47-50</code> — <code>&lt;figure&gt;</code> / <code>&lt;figcaption&gt;</code> de verdade para a foto.</li>
+</ul>
+
+<h3>Teclado e entrada</h3>
+<ul class="clean sim">
+  <li><strong>Nenhum <code>outline:none</code> em 848 linhas de CSS.</strong> O anel de foco padrão do navegador sobreviveu inteiro — é o que mantém o jogo minimamente operável por teclado hoje.</li>
+  <li><code>game.js:1740-1746</code> — o ESC tem cadeia de precedência explícita: ficha → painel → diálogo. Todo modal fecha com uma tecla conhecida.</li>
+  <li><code>game.js:1720, 714</code> — o movimento é por <em>polling</em> de tecla presa. <strong>Nunca se exige apertar rápido, repetidamente</strong>, o que costuma excluir pessoas com tremor ou mobilidade reduzida.</li>
+  <li><code>game.js:2052-2055</code> — <code>blur</code> e <code>visibilitychange</code> liberam teclas presas. Nada de personagem correndo sozinho depois de um Alt+Tab.</li>
+  <li><code>game.js:1795-1812</code> — o direcional funciona com <strong>um toque só</strong>; deslizar o polegar é melhoria, não exigência. <strong>Não há um único gesto de arraste em todo o jogo</strong> — WCAG 2.5.7 passa limpo.</li>
+  <li><code>game.js:22, 661</code> — virar-se no lugar leva 75&nbsp;ms e não consome um passo. É uma mecânica de perdão deliberada.</li>
+</ul>
+
+<h3>Tempo e movimento</h3>
+<ul class="clean sim">
+  <li><code>game.js:469</code> — o efeito de máquina de escrever é <strong>sempre pulável</strong>.</li>
+  <li><strong>Nada avança sozinho.</strong> <code>advanceDialogue</code> só é chamado a partir de entrada do usuário. O texto fica na tela indefinidamente — o ritmo de leitura é inteiramente de quem lê (WCAG 2.2.1 atendido no conteúdo principal).</li>
+  <li><strong>Nenhum limite de tempo, contagem regressiva ou estado de derrota</strong> em todo o jogo.</li>
+  <li><code>css:605-607</code> — existe um bloco <code>@media (prefers-reduced-motion: reduce)</code>, e ele usa <strong>o padrão certo</strong>: substitui a animação por um anel estático em vez de simplesmente apagar a affordance. Está incompleto (ver <a href="#nao-contempla">seção 4</a>), mas quem escreveu sabia o que estava fazendo.</li>
+  <li>Nenhuma animação passa de 3 piscadas por segundo — <strong>WCAG 2.3.1 passa</strong>, e com isso o risco de convulsão fotossensível está afastado.</li>
+</ul>
+
+<h3>Informação não depende só de cor</h3>
+<p>
+  Este é o ponto em que o jogo se sai melhor do que a média, e vale detalhar porque
+  é fácil quebrar sem querer numa refatoração:
+</p>
+<ul class="clean sim">
+  <li><code>game.js:1522</code> — capítulos usam <code>✔</code> / <code>▶</code> / <code>·</code> <em>além</em> de cor e opacidade.</li>
+  <li><code>game.js:1533</code> — tarefas usam <code>☑</code> / <code>☐</code>.</li>
+  <li><code>game.js:1557-1560</code> — fichas usam <code>📋</code> / <code>🔒</code> mais o texto literal <em>"ficha ainda não vista"</em>.</li>
+  <li><code>game.js:1438</code> — a barra de progresso vem acompanhada do contador textual (<em>"0/14"</em>, confirmado na árvore de acessibilidade).</li>
+  <li><code>game.js:1161</code> — o marcador de entrada <code>⬇</code> tem forma distinta do marcador de conversa <code>▾</code>, com comentário explicando a escolha.</li>
+  <li><code>game.js:159-169, 1453</code> — <code>verboDeTarefa</code> põe o <em>como</em> ("Aperte ESPAÇO · ") em texto do DOM, não só no canvas.</li>
+</ul>
+
+<h3>Alvos de toque e contraste</h3>
+<ul class="clean sim">
+  <li><strong>Todos os alvos passam o mínimo de 24×24&nbsp;px</strong> (WCAG 2.5.8) em todos os viewports medidos, inclusive num iPhone SE de 320&nbsp;px. Ver <a href="#navegador">seção 6</a>.</li>
+  <li>As superfícies de leitura têm contraste excelente: diálogo <strong>15,0:1</strong>, HUD <strong>13,3:1</strong>, títulos do Diário <strong>16,2:1</strong>. Muito acima do exigido.</li>
+  <li><code>css:612-625, 705-711</code> — o Diário e a ficha <strong>rolam e refluem</strong>, com <code>max-width:720px</code> centralizado. É a única parte da interface que sobrevive a zoom de 200%.</li>
+  <li><code>css:21-24</code> e mais de 20 <code>calc()</code> — <code>env(safe-area-inset-*)</code> tratado com rigor em todas as bordas. Nenhum controle cai atrás do notch ou da barra de gestos.</li>
+</ul>
+
+<div class="card">
+  <h4 style="margin-top:0">Existe onde ancorar isso como teste</h4>
+  <p style="margin-bottom:0">
+    <code>test/smoke.js</code> já roda como <strong>portão do <code>build-deploy.sh</code></strong> —
+    o build se recusa a montar as pastas se ele falhar. E ele já faz duas checagens
+    que são primas de acessibilidade: inunda cada mapa para provar que <em>todo alvo
+    interativo é alcançável andando</em>, e verifica que as cores das categorias do
+    minimapa ficam distantes o suficiente <em>nas duas paletas</em>. Isso importa
+    para o custo: há um lugar natural onde regras de acessibilidade viram teste
+    automatizado, em vez de virarem uma checklist que apodrece.
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="nao-contempla">4. O que o jogo não contempla</h2>
+
+<h3>Bloqueios <span class="tag t-blq">impede o uso</span></h3>
+<p>Já listados no <a href="#veredito">veredito</a>. Aqui, o detalhe de cada um.</p>
+
+<details>
+  <summary>1. A tela de título não existe para tecnologia assistiva</summary>
+  <p>
+    <code>game.js:1332-1380</code> desenha título, subtítulo, créditos, dica de controle
+    e — o que importa — <strong>os próprios itens do menu</strong> com
+    <code>ctx.fillText</code> na linha 1371:
+  </p>
+<pre>
+var opts = hasSave ? ['NOVO JOGO', 'CONTINUAR'] : ['NOVO JOGO'];
+opts.forEach(function (o, i) {
+  ...
+  <b>ctx.fillText(o, W / 2, y);</b>   <i>// pixel, não texto</i>
+});
+</pre>
+  <p>
+    A tela de encerramento (<code>game.js:1407-1424</code>) tem o mesmo problema,
+    inclusive as estatísticas finais e a citação de fecho.
+  </p>
+  <p style="margin-bottom:0">
+    <strong>Efeito:</strong> não há como saber que existe um menu, qual opção está
+    selecionada, nem que um save foi encontrado. O jogo é inacessível <em>antes de começar</em>.
+  </p>
+</details>
+
+<details>
+  <summary>2. Nenhuma mudança dinâmica é anunciada</summary>
+  <p>
+    Busca por <code>aria-live</code>, <code>role="status"</code> e <code>role="alert"</code>
+    em todo o projeto: <strong>zero ocorrências</strong>. Ficam silenciosos:
+  </p>
+  <ul>
+    <li><code>game.js:1456</code> — o chip de objetivo, que é o principal mecanismo de orientação do jogo;</li>
+    <li><code>game.js:1470</code> — os avisos (<em>"📷 Foto no álbum (3/9)"</em>, <em>"✔ Cap. 5"</em>, <em>"🔇 Som desligado"</em>), que são a <strong>única</strong> confirmação de que o som ou a paleta mudaram;</li>
+    <li><code>game.js:402</code> — o texto do diálogo.</li>
+  </ul>
+  <p class="nota" style="margin-bottom:0">
+    <strong>Cuidado na correção:</strong> o diálogo é escrito caractere a caractere.
+    Um <code>aria-live</code> ingênuo ali dispararia ~55 anúncios por segundo. É preciso
+    anunciar a <em>fala completa</em>, não a parcial — é uma restrição de projeto, não
+    apenas uma omissão.
+  </p>
+</details>
+
+<details>
+  <summary>3. O Diário não rola pelo teclado</summary>
+<pre>
+<i>// game.js:1718-1719 — roda em TODO modo, com QUALQUER coisa focada</i>
+if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(code) &gt;= 0
+    &amp;&amp; e.preventDefault)
+  <b>e.preventDefault();</b>
+</pre>
+  <p><strong>Medido em navegador, com o Diário aberto:</strong></p>
+  <ul>
+    <li>conteúdo: <strong>3.073&nbsp;px</strong>; área visível: <strong>844&nbsp;px</strong>;</li>
+    <li><code>ArrowDown</code> → <code>defaultPrevented: true</code>, <code>scrollTop</code> permanece <strong>0</strong>;</li>
+    <li><code>Space</code> → <code>defaultPrevented: true</code>, idem;</li>
+    <li><code>body</code> é <code>overflow: hidden</code>, então PageDown/Home/End também não têm o que rolar.</li>
+  </ul>
+  <p style="margin-bottom:0">
+    Mais de <strong>2.200&nbsp;px de conteúdo inalcançáveis</strong> para quem usa só teclado.
+    O mesmo <code>preventDefault</code> faz com que <strong>Espaço nunca ative nenhum botão</strong>
+    do DOM em todo o jogo.
+  </p>
+</details>
+
+<details>
+  <summary>4. A música não pode ser desligada quando começa</summary>
+  <p>
+    <code>game.js:1723-1733</code> — no modo <code>title</code> o handler de teclado
+    retorna antes de chegar na tecla <strong>M</strong>. E o <code>#hud</code>, que
+    contém o botão do Diário, está <code>display:none</code> sob <code>body.title</code>
+    (<code>css:486-489</code>). Não sobra nenhuma via.
+  </p>
+  <p>
+    Somado a isso, <code>game.js:2033-2036</code> restaura <code>s.palette</code> e
+    <code>s.mini</code> do save — mas <strong>não lê <code>s.muted</code></strong>, que
+    o <code>save()</code> grava na linha 189. A cadeia completa de prova medida está
+    na <a href="#navegador">seção 6</a>.
+  </p>
+  <p class="nota" style="margin-bottom:0">
+    <strong>Ressalva honesta:</strong> medido em Chromium, o <code>AudioContext</code> nasce
+    <code>suspended</code>, então na prática a trilha não toca sozinha ali —
+    <code>js/audio.js:249-262</code> documenta e trata isso corretamente. A falha de
+    WCAG 1.4.2 que permanece não é o autoplay: é <strong>a ausência de qualquer
+    controle de som na primeira tela</strong>, combinada com a preferência de silêncio
+    ser descartada.
+  </p>
+</details>
+
+<details>
+  <summary>5. e 6. Zoom bloqueado, e o botão que não existe para o teclado</summary>
+  <p>
+    <strong>Zoom:</strong> <code>index.html:5</code> traz <code>user-scalable=no</code> e
+    <code>maximum-scale=1</code>; <code>css:38</code> acrescenta <code>touch-action:none</code>;
+    <code>css:33</code> fecha com <code>overflow:hidden</code>. Três bloqueios independentes.
+    O <code>touch-action</code> é necessário para o direcional funcionar — mas poderia
+    estar no <code>#stage</code> e não no <code>body</code>.
+  </p>
+  <p style="margin-bottom:0">
+    <strong>Minimapa:</strong> <code>index.html:38</code> declara
+    <code>&lt;div id="minimapWrap" role="button" aria-label="minimapa"&gt;</code> sem
+    <code>tabindex</code>, e <code>game.js:1859</code> liga só um <code>click</code>.
+    <strong>Medido:</strong> aparece na árvore como <code>button "minimapa"</code>,
+    mas nunca recebe foco no percurso de Tab. Além disso, <code>role="button"</code>
+    torna o elemento uma folha, escondendo o <code>&lt;canvas&gt;</code> do minimapa
+    que está dentro dele.
+  </p>
+</details>
+
+<h3>Lacunas altas <span class="tag t-alt">degrada bastante</span></h3>
+<div class="scroll">
+<table>
+  <caption>Não impedem o uso, mas tornam partes relevantes do jogo inoperáveis ou confusas.</caption>
+  <thead><tr><th scope="col">Lacuna</th><th scope="col">Onde</th><th scope="col">WCAG</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Modais não se anunciam como modais.</strong> Diário e ficha não têm <code>role="dialog"</code>, não movem o foco para dentro, não o prendem e não o devolvem ao fechar.</td><td class="mono">game.js:1596-1608<br>game.js:1643-1662</td><td class="mono">2.4.3<br>4.1.2</td></tr>
+    <tr><td><strong>Foco em elemento invisível.</strong> ◆ Com o Diário aberto, o HUD some por <code>opacity:0</code> — que não tira do percurso de Tab. Medido: <code>opacity: "0"</code> e ainda assim <code>focável: true</code>; o Tab passa por um botão que ninguém vê.</td><td class="mono">css:483-484</td><td class="mono">2.4.7</td></tr>
+    <tr><td><strong><code>&lt;button&gt;</code> reais que o teclado não aciona.</strong> ◆ Ligados só a <code>pointerdown</code>. Medido no ✕: Enter não faz nada; <strong>Espaço avança o diálogo em vez de sair dele</strong> — o oposto do que o botão promete.</td><td class="mono">game.js:1853, 1816, 1830</td><td class="mono">2.1.1</td></tr>
+    <tr><td><strong>Foco e seleção desacoplados.</strong> Nos botões de escolha, o estado vive em <code>dlg.sel</code>, não no foco. Tab até o segundo botão + Enter executa a ação do primeiro. Sem <code>aria-selected</code>.</td><td class="mono">game.js:423-426, 1756</td><td class="mono">4.1.2</td></tr>
+    <tr><td><strong>Fichas arquivadas só reabrem com ponteiro.</strong> São <code>&lt;li&gt;</code> com <code>data-ficha</code> e handler de clique, não botões. Idem as molduras do álbum de fotos.</td><td class="mono">game.js:1557, 1876-1880<br>game.js:1545</td><td class="mono">2.1.1</td></tr>
+    <tr><td><strong>O aviso de fim pisca indefinidamente.</strong> A chamada da tela de encerramento acende e apaga a 1&nbsp;Hz, para sempre, sem controle. Abaixo do limiar de convulsão, mas 2.2.2 exige parar em 5&nbsp;s ou ser pausável.</td><td class="mono">game.js:1421</td><td class="mono">2.2.2</td></tr>
+    <tr><td><strong><code>prefers-reduced-motion</code> cobre 1 de 13 animações.</strong> Ficam de fora: o <code>▼</code> que balança infinitamente na caixa de diálogo, o pulso do chip de objetivo, a entrada em escala da foto, as transições do HUD e do diálogo. E o JS nunca consulta a preferência — a máquina de escrever roda igual.</td><td class="mono">css:334, 197, 428, 75, 223<br>game.js:1999</td><td class="mono">2.2.2</td></tr>
+    <tr><td><strong>Na paleta Game Boy o minimapa funde categorias.</strong> <code>veg</code> e <code>wall</code> viram a mesma cor; <code>road</code>, <code>floor</code> e <code>door</code> também. Uma porta fica indistinguível do chão.</td><td class="mono">game.js:819-828</td><td class="mono">1.4.1</td></tr>
+    <tr><td><strong>Marcadores do minimapa só se distinguem por cor.</strong> Saída, objetivo e jogador são quadrados idênticos em amarelo, vermelho e branco — e vermelho×amarelo é o par clássico de confusão em daltonismo. Não há legenda na tela (só dentro do Diário).</td><td class="mono">game.js:888-895, 926-931</td><td class="mono">1.4.1</td></tr>
+    <tr><td><strong>O canvas principal não tem alternativa textual.</strong> Sem conteúdo interno, sem <code>role</code>, sem rótulo. Medido: aparece na árvore como <code>Canvas</code> sem nome.</td><td class="mono">index.html:23</td><td class="mono">1.1.1</td></tr>
+    <tr><td><strong>Preferência de som descartada entre sessões.</strong> ◆ Gravada no save, nunca lida no boot.</td><td class="mono">game.js:2033-2036</td><td>—</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Lacunas médias <span class="tag t-med">atrito</span></h3>
+<div class="scroll">
+<table>
+  <caption>Atrapalham, mas há contorno ou o impacto é restrito.</caption>
+  <thead><tr><th scope="col">Lacuna</th><th scope="col">Onde</th><th scope="col">WCAG</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Zoom de 200% no desktop <em>encolhe</em> o texto do diálogo.</strong> ◆ Medido: 17&nbsp;px → <strong>13,6&nbsp;px</strong>. A regra de paisagem usa fonte em <code>vh</code>, e ao dobrar o zoom a viewport efetiva cai para 640×400 e dispara essa media query.</td><td class="mono">css:827, 819</td><td class="mono">1.4.4</td></tr>
+    <tr><td><strong>Nenhum <code>rem</code> no CSS inteiro.</strong> Toda tipografia é <code>px</code> ou <code>clamp(px, vw, px)</code>: a preferência de tamanho de fonte do navegador não tem efeito nenhum. 12 regras terminam em <strong>9&nbsp;px</strong>; <code>#dlgName</code> e <code>#photoCap</code> nunca passam de 11&nbsp;px em tela alguma.</td><td class="mono">css (848 linhas)</td><td class="mono">1.4.4</td></tr>
+    <tr><td><strong>Texto não pode ser selecionado.</strong> <code>user-select:none</code> global, sem exceção para o Diário. Isso quebra selecionar-para-falar, selecionar-para-traduzir e consulta a dicionário — estratégias comuns de quem tem baixa visão ou dificuldade de leitura, justamente sobre a prosa do relatório.</td><td class="mono">css:39-40</td><td>—</td></tr>
+    <tr><td><strong>Elementos escondidos por <code>opacity</code> continuam na árvore.</strong> O aviso e a legenda da última foto permanecem expostos depois de sumirem da tela.</td><td class="mono">css:460, 426</td><td class="mono">4.1.2</td></tr>
+    <tr><td><strong>Avisos somem em 3,2&nbsp;s</strong> sem como pausar ou reler.</td><td class="mono">game.js:1472-1475</td><td class="mono">2.2.1</td></tr>
+    <tr><td><strong>Detecção de toque é de boot e irreversível.</strong> Notebook com tela sensível recebe instruções só de toque (<em>"toque na tela para começar"</em>, sem mencionar setas nem Enter), enquanto no desktop não há como pedir os botões grandes — que seriam úteis para quem usa ponteiro assistivo.</td><td class="mono">game.js:2039-2044</td><td>—</td></tr>
+    <tr><td><strong>Sem preferência para desligar a máquina de escrever</strong>, e um <em>blip</em> a cada 3º caractere (~18/s) que só se cala silenciando o jogo todo. Não há controle de volume, apenas liga/desliga.</td><td class="mono">game.js:1999, 2001<br>audio.js:112</td><td>—</td></tr>
+    <tr><td><strong>Teclas não documentadas:</strong> X (correr), M (som) e C (paleta) não aparecem na lista de controles do Diário; o minimapa não tem tecla nenhuma.</td><td class="mono">game.js:1569-1586</td><td>—</td></tr>
+    <tr><td><strong>Sem <code>&lt;h1&gt;</code>.</strong> A hierarquia de cabeçalhos começa em <code>&lt;h2&gt;</code>, dentro do Diário.</td><td class="mono">index.html</td><td class="mono">1.3.1</td></tr>
+    <tr><td><strong>Sem suporte a <code>prefers-contrast</code> ou <code>forced-colors</code>.</strong> No modo de alto contraste do sistema, as fotos do álbum (que são <code>background-image</code>) somem, a barra de progresso zera e os dois botões de escolha ficam idênticos.</td><td class="mono">css (848 linhas)</td><td>—</td></tr>
+    <tr><td><strong>Glifos decorativos vazam para a leitura.</strong> ◆ Medido na árvore: <code>StaticText "▼"</code>, <code>"✕"</code>, <code>"☰"</code> aparecem soltos junto ao conteúdo.</td><td class="mono">index.html:67</td><td>—</td></tr>
+    <tr><td><strong>Tabela de dados da ficha sem <code>&lt;caption&gt;</code> nem <code>scope</code></strong>, e separadores de linha a 1,4:1 (invisíveis).</td><td class="mono">game.js:1632-1636<br>css:785</td><td class="mono">1.3.1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="contraste">5. Contraste de cores</h2>
+
+<p>
+  Razões calculadas a partir dos valores hexadecimais literais do CSS, pela fórmula
+  do WCAG 2.x, com as camadas semitransparentes compostas sobre o fundo real que
+  fica atrás delas.
+</p>
+
+<div class="card">
+  <p style="margin-top:0"><strong>O padrão por trás das reprovações é revelador — e barato de corrigir.</strong></p>
+  <p style="margin-bottom:0">
+    Nenhuma delas vem de má escolha de paleta. Vêm de <strong>uma cor fixa aplicada
+    sobre fundos que variam</strong>. O <code>▼</code> usa <code>--gb1</code> e passa com
+    folga (6,72:1) na caixa padrão — mas a mesma regra vale para as variantes
+    <em>narrador</em> e <em>sistema</em>, que têm fundo escuro, e ali despenca para 2,3:1.
+    O link "Ler a tese" foi desenhado supondo fundo escuro, mas vive dentro de
+    <code>#dialogue { background: var(--papel) }</code>, uma caixa clara.
+    São <strong>erros de herança de contexto</strong>, não de design — a correção é
+    <code>color</code> por variante de caixa, sem repensar a identidade visual.
+  </p>
+</div>
+
+<h3>Reprovados</h3>
+<div class="scroll">
+<table>
+  <caption>Texto normal exige 4,5:1; elementos de interface e bordas com função exigem 3:1.</caption>
+  <thead><tr><th scope="col">Elemento</th><th scope="col">Frente / fundo</th><th scope="col">Razão</th><th scope="col">Exigido</th><th scope="col">Onde</th></tr></thead>
+  <tbody>
+    <tr><td>Link "Ler a tese" na caixa de diálogo</td><td class="mono">#f8d030 / #757a6e</td><td class="num falha">2,95:1</td><td class="num">4,5:1</td><td class="mono">css:369-378</td></tr>
+    <tr><td><code>▼</code> avançar — caixa <em>narrador</em></td><td class="mono">#306230 / #16201a</td><td class="num falha">2,32:1</td><td class="num">3:1</td><td class="mono">css:327-331</td></tr>
+    <tr><td><code>▼</code> avançar — caixa <em>sistema</em></td><td class="mono">#306230 / #101c22</td><td class="num falha">2,41:1</td><td class="num">3:1</td><td class="mono">css:327-331</td></tr>
+    <tr><td>Moldura vazia do álbum de fotos</td><td class="mono">#46583f / #0d160d</td><td class="num falha">2,40:1</td><td class="num">4,5:1</td><td class="mono">css:677-687</td></tr>
+    <tr><td>Metadados de capítulo bloqueado <span class="sub">(<code>opacity:.5</code>, a 9–11&nbsp;px)</span></td><td class="mono">#9ab08a@50% / #070d07</td><td class="num falha">2,88:1</td><td class="num">4,5:1</td><td class="mono">css:647-654</td></tr>
+    <tr><td>Texto de capítulo bloqueado</td><td class="mono">#d6e6c4@50% / #070d07</td><td class="num falha">4,35:1</td><td class="num">4,5:1</td><td class="mono">css:647-654</td></tr>
+    <tr><td>Borda dos chips do HUD</td><td class="mono">#306230 / #091009</td><td class="num falha">2,68:1</td><td class="num">3:1</td><td class="mono">css:83, 104</td></tr>
+    <tr><td>Separador de linha da ficha</td><td class="mono">#24331f / #070d07</td><td class="num falha">1,40:1</td><td class="num">3:1</td><td class="mono">css:785</td></tr>
+    <tr><td>Subtítulo do link de tese <span class="sub">(no limite exato)</span></td><td class="mono">#b88c08@82% / #070d07</td><td class="num">4,57:1</td><td class="num">4,5:1</td><td class="mono">css:399-405</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Na paleta Game Boy</h3>
+<p>
+  O modo monocromático é um filtro de nostalgia, não um recurso de acessibilidade —
+  e reduz o número de estados distinguíveis. Entre as quatro tonalidades:
+</p>
+<div class="scroll">
+<table>
+  <caption>Distâncias de contraste dentro da paleta Game Boy de 4 tons.</caption>
+  <thead><tr><th scope="col">Par</th><th scope="col">Razão</th><th scope="col">Leitura</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">#0f380f / #9bbc0f</td><td class="num passa">6,02:1</td><td>tinta sobre tela — bom</td></tr>
+    <tr><td class="mono">#306230 / #9bbc0f</td><td class="num">3,29:1</td><td>só serve para interface, não para texto</td></tr>
+    <tr><td class="mono">#306230 / #8bac0f</td><td class="num falha">2,75:1</td><td>reprova em qualquer uso</td></tr>
+    <tr><td class="mono">#8bac0f / #9bbc0f</td><td class="num falha">1,20:1</td><td><strong>praticamente invisível</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Aprovados — a preservar</h3>
+<p>
+  A maior parte do jogo passa com folga, e vale registrar para que nenhuma correção
+  piore o que já está bom:
+</p>
+<div class="scroll">
+<table>
+  <caption>Principais superfícies de leitura.</caption>
+  <thead><tr><th scope="col">Elemento</th><th scope="col">Razão</th></tr></thead>
+  <tbody>
+    <tr><td>Caixa de diálogo principal <span class="mono sub">#182818 / #f8f8e8</span></td><td class="num passa">15,0:1</td></tr>
+    <tr><td>Chip de objetivo <span class="mono sub">#f8f8e8 / chip</span></td><td class="num passa">17,97:1</td></tr>
+    <tr><td>Títulos do Diário <span class="mono sub">#f8d030 / #070d07</span></td><td class="num passa">16,2:1</td></tr>
+    <tr><td>Nome do local no HUD <span class="mono sub">#f8d030 / chip</span></td><td class="num passa">12,90:1</td></tr>
+    <tr><td>Caixa do narrador <span class="mono sub">#e6efd8 / #16201a</span></td><td class="num passa">15,8:1</td></tr>
+    <tr><td>Botão A <span class="mono sub">#182818 / #f8d030</span></td><td class="num passa">10,4:1</td></tr>
+    <tr><td>Botão B <span class="mono sub">#182818 / #8bac0f</span></td><td class="num passa">7,3:1</td></tr>
+    <tr><td>Glifos do direcional <span class="mono sub">#9bbc0f / #0e160e</span></td><td class="num passa">8,6:1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="navegador">6. O que foi medido em navegador real</h2>
+
+<p class="sub">
+  Chromium 1217 dirigido por Playwright, reusando o servidor estático de
+  <code>test/harness.js</code>. Nenhum número deste laudo foi estimado: ou vem de
+  <code>arquivo:linha</code>, ou foi medido aqui.
+</p>
+
+<h3>A cadeia de prova da preferência de som</h3>
+<p>Este é o teste mais conclusivo do laudo, porque percorre o ciclo inteiro:</p>
+<div class="scroll">
+<table>
+  <caption>Sequência medida: silenciar → salvar → recarregar → tentar silenciar de novo.</caption>
+  <thead><tr><th scope="col">Passo</th><th scope="col">Resultado medido</th><th scope="col"></th></tr></thead>
+  <tbody>
+    <tr><td>Silencia com <strong>M</strong> durante a partida</td><td class="mono">muted: true</td><td class="passa">funciona</td></tr>
+    <tr><td>O save grava a preferência</td><td class="mono">mc2026_save_v2.muted: true</td><td class="passa">funciona</td></tr>
+    <tr><td>Recarrega a página</td><td class="mono falha">muted: false</td><td class="falha">não restaura</td></tr>
+    <tr><td>A preferência ainda está lá?</td><td class="mono">localStorage.muted: true</td><td class="falha">gravada e ignorada</td></tr>
+    <tr><td>Tenta silenciar com <strong>M</strong> no título</td><td class="mono falha">mudou: false</td><td class="falha">tecla morta</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  Em outras palavras: você silencia o jogo, ele registra que você silenciou, você
+  volta no dia seguinte, a música toca de novo — e a tecla que desligaria não
+  funciona naquela tela. <strong>São três linhas de código para resolver.</strong>
+</p>
+
+<h3>Zoom de 200% no desktop</h3>
+<pre>
+1280 × 800  (100%)   →  #dlgText: <b>17px</b>
+ 640 × 400  (200%)   →  #dlgText: <b>13,6px</b>   <i>media query de paisagem dispara</i>
+</pre>
+<p style="margin-bottom:0">
+  Ampliar a página <strong>reduz</strong> o texto em 20%. É contraintuitivo, e é uma
+  regressão direta de 1.4.4: a fonte da regra de paisagem está em <code>vh</code>,
+  então quando o zoom encolhe a viewport efetiva, encolhe a fonte junto.
+</p>
+
+<h3>Tamanho real dos alvos de toque</h3>
+<div class="scroll">
+<table>
+  <caption>Medido com <code>getBoundingClientRect()</code>. Mínimo do WCAG 2.5.8 = 24&nbsp;px; recomendação de 2.5.5 = 44&nbsp;px.</caption>
+  <thead>
+    <tr><th scope="col">Controle</th><th scope="col">320×568</th><th scope="col">360×640</th><th scope="col">390×844</th><th scope="col">844×390</th><th scope="col">≥24</th><th scope="col">≥44</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Botão A</th><td class="num">60,8</td><td class="num">68,4</td><td class="num">74,0</td><td class="num">58,5</td><td class="passa">✔</td><td class="passa">✔</td></tr>
+    <tr><th scope="row">Botão B</th><td class="num">48,0</td><td class="num">54,0</td><td class="num">58,0</td><td class="num">46,8</td><td class="passa">✔</td><td class="passa">✔</td></tr>
+    <tr><th scope="row">☰ Diário</th><td class="num">42,0</td><td class="num">42,0</td><td class="num">42,0</td><td class="num">42,0</td><td class="passa">✔</td><td class="falha">✕ (falta 2&nbsp;px)</td></tr>
+    <tr><th scope="row">✕ sair</th><td class="num">34,0</td><td class="num">34,0</td><td class="num">34,0</td><td class="num">34,0</td><td class="passa">✔</td><td class="falha">✕</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  <strong>Todos passam o critério obrigatório</strong> mesmo num iPhone SE de 320&nbsp;px —
+  o que é um bom resultado. Os dois que ficam abaixo dos 44&nbsp;px recomendados são
+  ajustes cosméticos, não falhas.
+</p>
+
+<h3>O percurso do Tab com o Diário aberto</h3>
+<pre>
+🎨 Paleta  (179×39)   <i>visível</i>
+🔊 Som on  (179×39)   <i>visível</i>
+FECHAR     (366×45)   <i>visível</i>
+<b>#btnMenu   (42×42)    opacity: 0  ← invisível, e ainda assim focável</b>
+↻ volta para 🎨 Paleta
+</pre>
+<p>
+  Três coisas ficam claras. Primeiro, o foco atravessa um botão que ninguém enxerga
+  (WCAG 2.4.7). Segundo, o Diário tem <strong>187 nós de conteúdo</strong> mas apenas
+  <strong>3 elementos focáveis</strong> — as fichas arquivadas e as fotos do álbum
+  não estão no percurso. Terceiro, o foco circula sem nunca sair do painel, mas por
+  acidente de <em>layout</em>, não por uma armadilha de foco deliberada: nada informa
+  a uma tecnologia assistiva que ali há um modal.
+</p>
+
+<h3>Espaço e Enter no botão "Sair da conversa"</h3>
+<div class="scroll">
+<table>
+  <caption>Com o ✕ focado, durante um diálogo aberto.</caption>
+  <thead><tr><th scope="col">Tecla</th><th scope="col">O que se espera</th><th scope="col">O que foi medido</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Enter</th><td>Sai da conversa</td><td class="falha">Nada acontece — o handler escuta <code>pointerdown</code>, e Enter dispara <code>click</code></td></tr>
+    <tr><th scope="row">Espaço</th><td>Sai da conversa</td><td class="falha"><strong>Avança o diálogo</strong> — o oposto do que o botão diz fazer</td></tr>
+  </tbody>
+</table>
+</div>
+<p style="margin-bottom:0">
+  O ESC continua funcionando, então há contorno. Mas um botão rotulado
+  <em>"Sair da conversa"</em> que, ao ser acionado pelo teclado, faz avançar a
+  conversa é pior do que um botão inerte: ele engana.
+</p>
+
+<h3>Autoplay de áudio — ressalva</h3>
+<p>
+  Medido sem nenhum gesto do usuário: o <code>AudioContext</code> é criado no
+  carregamento, mas nasce <code>suspended</code> e assim permanece. <strong>Na prática,
+  em Chromium, a trilha não toca sozinha</strong> — <code>js/audio.js:249-262</code>
+  documenta e trata isso corretamente. Registro isso porque a leitura isolada do
+  código sugeriria uma falha de autoplay que a medição não confirma. O problema
+  de 1.4.2 que permanece é o da seção anterior: não há controle de som na primeira tela.
+</p>
+
+<!-- ============================================================ -->
+<h2 id="matriz">7. Matriz impacto × esforço</h2>
+
+<p>
+  Estimativas de esforço para quem já conhece o código. Não incluem teste com
+  usuários, que é uma linha à parte e a mais valiosa de todas.
+</p>
+
+<h3>Faixa 1 — barato e decisivo</h3>
+<p class="sub">Resolve <strong>quatro dos seis bloqueios</strong>. Estimativa total: <strong>1 dia</strong>.</p>
+<div class="scroll">
+<table>
+  <caption>Correções de poucas linhas, baixo risco de regressão.</caption>
+  <thead><tr><th scope="col">Correção</th><th scope="col">Onde</th><th scope="col">Tamanho</th><th scope="col">Ganho</th></tr></thead>
+  <tbody>
+    <tr><td>Ler <code>s.muted</code> no boot</td><td class="mono">game.js:2033-2036</td><td class="num">~3 linhas</td><td>fecha ½ do bloqueio 4</td></tr>
+    <tr><td>Deixar <strong>M</strong> passar no modo <code>title</code></td><td class="mono">game.js:1723-1733</td><td class="num">~2 linhas</td><td>fecha o bloqueio 4</td></tr>
+    <tr><td>Condicionar o <code>preventDefault</code> ao modo e ao foco</td><td class="mono">game.js:1718-1719</td><td class="num">~5 linhas</td><td>fecha o bloqueio 3</td></tr>
+    <tr><td><code>#minimapWrap</code> virar <code>&lt;button&gt;</code> + tecla</td><td class="mono">index.html:38<br>game.js:1859</td><td class="num">~6 linhas</td><td>fecha o bloqueio 6</td></tr>
+    <tr><td>Remover <code>user-scalable=no</code> e <code>maximum-scale</code>; mover <code>touch-action</code> do <code>body</code> para o <code>#stage</code></td><td class="mono">index.html:5<br>css:38</td><td class="num">~2 linhas</td><td>fecha o bloqueio 5</td></tr>
+    <tr><td><code>aria-live="polite"</code> no chip de objetivo e nos avisos</td><td class="mono">index.html:44, 52</td><td class="num">~2 linhas</td><td>fecha ⅔ do bloqueio 2</td></tr>
+    <tr><td>Anunciar a fala <em>completa</em> ao terminar de digitar</td><td class="mono">game.js:402, 1997</td><td class="num">~12 linhas</td><td>fecha o bloqueio 2</td></tr>
+    <tr><td><code>opacity:0</code> → <code>visibility:hidden</code> no HUD, aviso e foto</td><td class="mono">css:483, 460, 426</td><td class="num">~3 linhas</td><td>tira foco e leitura fantasma</td></tr>
+    <tr><td>Cor do <code>▼</code> por variante de caixa; fundo do link de tese</td><td class="mono">css:327, 369</td><td class="num">~10 linhas</td><td>4 reprovações de contraste</td></tr>
+    <tr><td><code>aria-hidden</code> nos glifos decorativos</td><td class="mono">index.html:67</td><td class="num">1 linha</td><td>limpa a leitura</td></tr>
+    <tr><td>Documentar X, M e C na lista de controles</td><td class="mono">game.js:1569-1586</td><td class="num">~4 linhas</td><td>descoberta</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Faixa 2 — vale a pena, custa mais</h3>
+<p class="sub">Estimativa total: <strong>1 a 1½ dia</strong>.</p>
+<div class="scroll">
+<table>
+  <caption>Exigem projeto, não só edição pontual.</caption>
+  <thead><tr><th scope="col">Correção</th><th scope="col">Esforço</th><th scope="col">Observação</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Menu de título em DOM</strong> sobreposto ao canvas</td><td class="num">~3 h</td><td>Fecha o bloqueio 1. Dois <code>&lt;button&gt;</code> reais sincronizados com <code>titleSel</code>; o canvas continua desenhando o visual. É a correção de maior impacto do laudo.</td></tr>
+    <tr><td><code>role="dialog"</code> + mover, prender e devolver o foco</td><td class="num">~3 h</td><td>Diário e ficha. Precisa de cuidado com o <em>re-render</em> em <code>game.js:1700</code>, que hoje destrói o elemento focado a cada ação.</td></tr>
+    <tr><td>Ativação por teclado nos botões presos a <code>pointerdown</code></td><td class="num">~1 h</td><td>Manter <code>pointerdown</code> pela resposta ao toque e acrescentar <code>keydown</code>, em vez de trocar por <code>click</code>.</td></tr>
+    <tr><td>Fichas e fotos do álbum como <code>&lt;button&gt;</code></td><td class="num">~1 h</td><td>Também resolve o <code>title</code> que hoje nunca aparece.</td></tr>
+    <tr><td>Expandir <code>prefers-reduced-motion</code> às outras 12 animações e lê-la no JS</td><td class="num">~1,5 h</td><td>O padrão correto já existe em <code>css:605</code>; é replicá-lo. No JS, desliga a máquina de escrever.</td></tr>
+    <tr><td>Parar de piscar o aviso de encerramento em 5&nbsp;s</td><td class="num">~15 min</td><td><code>game.js:1421</code></td></tr>
+    <tr><td>Forma além de cor nos marcadores do minimapa + legenda na tela</td><td class="num">~2 h</td><td>Ancorável em <code>test/smoke.js</code>, que já testa distância de cor nas duas paletas.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Faixa 3 — avaliar friamente</h3>
+<div class="scroll">
+<table>
+  <caption>Benefício real, mas com risco ou custo desproporcional.</caption>
+  <thead><tr><th scope="col">Item</th><th scope="col">Esforço</th><th scope="col">Por que hesitar</th></tr></thead>
+  <tbody>
+    <tr><td>Tipografia em <code>rem</code></td><td class="num">~3–4 h</td><td>Mexe em ~40 regras <code>clamp()</code>. Risco real de regressão visual em telas pequenas, e <code>test/touch.js</code> já tem um teste de sobreposição entre minimapa, chip e aviso que precisaria ser revisitado. <strong>Alto benefício, alto risco.</strong></td></tr>
+    <tr><td>Painel de preferências de acessibilidade no Diário</td><td class="num">~4 h</td><td>Texto instantâneo, movimento reduzido, volume, controles grandes no desktop. Elegante, mas só compensa depois das faixas 1 e 2.</td></tr>
+    <tr><td>Suporte a <code>forced-colors</code></td><td class="num">~3 h</td><td>Exige tirar as fotos do álbum de <code>background-image</code> para <code>&lt;img&gt;</code>. Público pequeno, trabalho espalhado.</td></tr>
+    <tr><td>Permitir seleção de texto no Diário</td><td class="num">~30 min</td><td>Barato, mas pode interferir no toque de arrastar para rolar. Precisa de teste em celular.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Faixa 4 — não fazer</h3>
+<div class="card" style="border-left:5px solid var(--erro)">
+  <p style="margin-top:0">
+    <strong>Tornar o mundo 2D navegável sem visão.</strong> Descrição textual do mapa,
+    áudio espacial, caminhada automática até o objetivo, narração de posição.
+  </p>
+  <p style="margin-bottom:0">
+    Semanas de trabalho, resultado duvidoso, e no fim vira outro jogo — um que
+    ninguém pediu e que provavelmente não seria bom nem para quem enxerga nem para
+    quem não enxerga. <strong>Há uma resposta melhor, e ela já está construída.</strong>
+    É a próxima seção.
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="recomendacao">8. Recomendação</h2>
+
+<h3>A peça central: a versão alternativa</h3>
+<div class="card veredito">
+  <p style="margin-top:0">
+    O WCAG prevê explicitamente a <strong>versão alternativa conforme</strong>
+    (<em>conforming alternate version</em>): atende-se à norma oferecendo <em>outra</em>
+    versão, acessível, do mesmo conteúdo — desde que ela seja atualizada,
+    completa e alcançável a partir da versão principal.
+  </p>
+  <p>
+    <strong>Este projeto já tem uma.</strong> O relatório em texto
+    (<code>cintra-missao-china.netlify.app</code>) entrega 100% do conteúdo educacional
+    em prosa semântica, e a ponte já existe nos dois sentidos: o jogo aponta para o
+    relatório na tela de título e no fim da introdução, e cada capítulo e cada ficha
+    trazem "📖 Ler a tese completa" com âncora direta — âncoras que, aliás, já são
+    <strong>verificadas por teste automatizado</strong> a cada build.
+  </p>
+  <p style="margin-bottom:0">
+    E, como mostrou a <a href="#veredito">seção 1</a>, o único elemento focável na tela
+    de título hoje é justamente esse link. <strong>Quem usa leitor de tela já é levado
+    para lá.</strong> Só que por acidente, sem rótulo e sem explicação.
+  </p>
+</div>
+
+<p>Formalizar isso é barato e é o que a norma efetivamente pede:</p>
+<ul class="clean seta">
+  <li>Rotular o link de forma explícita — algo como <em>"Ler a versão em texto, acessível a leitores de tela"</em> — em vez do genérico "Ler o relatório completo".</li>
+  <li>Garantir que ele seja o <strong>primeiro</strong> elemento no percurso de Tab, e não o único por omissão.</li>
+  <li>Declarar a relação nos dois sites, para que a escolha seja informada e não um beco sem saída.</li>
+</ul>
+<p class="sub">
+  Estimativa: <strong>~1 hora.</strong> É a melhor relação custo/benefício de todo o laudo.
+</p>
+
+<h3>O que eu faria, em ordem</h3>
+<div class="faixa f1">
+  <h3 style="font-size:1.05rem">1. Formalizar a versão alternativa <span class="tag t-ok">~1 h</span></h3>
+  <p style="margin-bottom:0">
+    Nenhuma pessoa fica sem o conteúdo da missão. É o compromisso que mais importa
+    para uma fundação de educação, e é o mais barato de honrar.
+  </p>
+</div>
+<div class="faixa f2">
+  <h3 style="font-size:1.05rem">2. Faixa 1 inteira <span class="tag t-ok">~1 dia</span></h3>
+  <p style="margin-bottom:0">
+    Derruba quatro dos seis bloqueios e quatro reprovações de contraste, com pouco
+    código e pouco risco. Depois disso o jogo passa a ser <em>utilizável</em> por
+    teclado, o que hoje não é.
+  </p>
+</div>
+<div class="faixa f3">
+  <h3 style="font-size:1.05rem">3. O menu de título em DOM <span class="tag t-alt">~3 h</span></h3>
+  <p style="margin-bottom:0">
+    Sozinho, fecha o bloqueio mais grave. Se só houvesse orçamento para uma correção
+    da faixa 2, seria esta.
+  </p>
+</div>
+<div class="faixa f4">
+  <h3 style="font-size:1.05rem">4. O resto da faixa 2, e depois pare <span class="tag t-med">~1 dia</span></h3>
+  <p style="margin-bottom:0">
+    A faixa 3 só se houver demanda concreta. A faixa 4, não.
+  </p>
+</div>
+
+<h3>Ancorar em teste, não em checklist</h3>
+<p>
+  Uma recomendação de processo, mais importante que qualquer correção isolada.
+  <code>test/smoke.js</code> já é o portão do <code>build-deploy.sh</code>, e o histórico
+  do projeto mostra por quê: o README registra duas ocasiões em que âncoras de tese
+  mudaram de dono silenciosamente e o teste passou a existir por causa disso.
+</p>
+<p>
+  As regras de acessibilidade que se deixam verificar por código devem entrar no
+  mesmo lugar — "todo elemento com <code>role</code> interativo tem
+  <code>tabindex</code>", "nenhum par de cor da interface fica abaixo de 3:1",
+  "nenhum elemento escondido por <code>opacity</code> permanece focável". Sem isso,
+  a próxima refatoração desfaz o trabalho sem que ninguém perceba —
+  exatamente como aconteceu com as âncoras.
+</p>
+
+<h3>E depois</h3>
+<p style="margin-bottom:0">
+  Nada aqui substitui <strong>testar com pessoas com deficiência</strong>. Este laudo
+  diz onde o código viola a norma; ele não diz se o jogo é <em>bom</em> de usar. Se
+  houver espaço para uma única ação além do código, que seja uma sessão de teste
+  com uma pessoa usuária de leitor de tela e uma pessoa que navegue só por teclado.
+  Provavelmente vai revelar coisas que nenhuma auditoria técnica alcança.
+</p>
+
+<footer>
+  <p>
+    <strong>Diagnóstico de acessibilidade — Missão China 2026 (o jogo)</strong><br>
+    Auditoria WCAG 2.2 AA sobre <code>index.html</code>, <code>css/style.css</code> e
+    <code>js/*.js</code> (~5.800 linhas), combinando leitura integral do código com
+    medição em Chromium via Playwright.
+  </p>
+  <p>
+    Achados marcados com <strong>◆</strong> foram confirmados por medição em navegador,
+    e não apenas por inspeção de código. Razões de contraste calculadas pela fórmula
+    do WCAG 2.x a partir dos valores hexadecimais literais do CSS, com camadas
+    semitransparentes compostas sobre o fundo real.
+  </p>
+  <p style="margin-bottom:0">
+    Este documento não altera nenhuma linha do jogo.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

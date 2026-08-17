@@ -1,0 +1,39 @@
+<!-- ============================================================
+     Ícones do site do texto.
+
+     Este bloco é INJETADO em deploy-doc/index.html por build-deploy.sh,
+     logo ANTES de </head>. Não edite missao-china-2026.html à mão: aquele
+     é o arquivo do Guilherme e é substituído inteiro a cada versão nova
+     do relatório — foi assim que a ponte para o jogo se perdeu entre a
+     6.5.8 e a 7.5.5. Mantendo os ícones aqui, a próxima versão do
+     relatório já sai com eles.
+
+     Sem estes três rel=, o Safari do iPhone sonda a raiz do site chutando
+     nomes — apple-touch-icon.png, -precomposed.png, -120x120.png... — e
+     o log do Netlify enche de 404. Declarados, a sondagem para.
+
+     Caminho ABSOLUTO aqui (ao contrário do index.html do jogo, que usa
+     relativo): este site só existe servido, nunca aberto em file://.
+
+     Os arquivos apontados vêm de icons/doc/, copiados pelo build.
+     O master é icons/doc/icon.svg; para regerar, tools/make-icons.sh.
+     ============================================================ -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#052B47">
+
+<!-- ============================================================
+     Aterrissagem das âncoras vindas do jogo.
+
+     Cada "📖 Ler a tese completa" abre este site direto num #tN. O
+     navegador encosta a seção no alto da janela — e, a partir da 8.6.1,
+     é exatamente ali que mora a #barra fixa do relatório. Sem esta
+     regra, o link do jogo entrega a tese com o próprio título escondido
+     atrás da barra, e o salto que justifica a ponte entre os dois sites
+     chega quebrado. O relatório não define scroll-margin em lugar
+     nenhum, então a folga entra aqui, junto do resto da injeção.
+     ============================================================ -->
+<style>
+  section.tese[id^="t"]{ scroll-margin-top:64px; }
+</style>

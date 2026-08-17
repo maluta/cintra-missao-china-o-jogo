@@ -1,0 +1,34 @@
+<!-- Ícone do site do jogo (cintra-missao-china-o-jogo.netlify.app).
+
+     Este é o MASTER: os rasters (favicon.ico, apple-touch-icon.png) saem
+     daqui via tools/make-icons.sh, e o script os deposita na RAIZ do repo,
+     ao lado do index.html — ver o comentário lá sobre file://.
+
+     Pixel art na mesma paleta Game Boy de js/sprites.js:12
+     ('#0f380f' escuro → '#9bbc0f' claro). Uma cabeça de robô: o robô é o
+     motivo recorrente da viagem, aparece em 4 das 9 fotos do relatório.
+
+     Fundo na tinta ESCURA, figura na clara — e não o contrário. Favicon
+     de fundo claro desaparece na aba clara do navegador; o escuro tem
+     contraste nos dois temas. Os ombros existem para a cabeça ler como
+     busto e não como um quadrado flutuante.
+
+     REGRA DO FORMATO: viewBox 16×16 (o tamanho real do favicon), toda
+     coordenada inteira e shape-rendering="crispEdges". Assim nenhuma
+     borda cai em pixel fracionário nos três tamanhos do .ico (16, 32 e
+     48 são 1×, 2× e 3× desta grade) e a arte sobe sem borrar.
+     Trocar a silhueta é mexer nos rects abaixo de "cabeça". -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"
+     shape-rendering="crispEdges">
+  <!-- fundo -->
+  <rect x="0" y="0" width="16" height="16" fill="#0f380f"/>
+  <!-- ombros -->
+  <rect x="2" y="13" width="12" height="3" fill="#306230"/>
+  <!-- cabeça: antena e crânio -->
+  <rect x="7" y="2" width="2" height="2" fill="#9bbc0f"/>
+  <rect x="3" y="4" width="10" height="9" fill="#9bbc0f"/>
+  <!-- olhos e boca, vazados de volta na tinta escura -->
+  <rect x="5" y="7" width="2" height="2" fill="#0f380f"/>
+  <rect x="9" y="7" width="2" height="2" fill="#0f380f"/>
+  <rect x="6" y="10" width="4" height="1" fill="#0f380f"/>
+</svg>

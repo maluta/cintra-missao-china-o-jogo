@@ -1,0 +1,29 @@
+<!-- Ícone do site do texto (cintra-missao-china.netlify.app).
+
+     Este é o MASTER: os rasters (favicon.ico, apple-touch-icon.png) saem
+     daqui via tools/make-icons.sh. Editou aqui, rode o script.
+
+     A paleta é a do próprio relatório: azul (#052B47) de fundo, a barra
+     grossa em abacate (#B2C530) repetindo o motivo da .capa-linha da capa,
+     e duas regras em jade (#00A180) que fazem o conjunto ler como uma
+     página de texto. A terceira é curta, como o fim de um parágrafo.
+
+     REGRA DO FORMATO: toda coordenada aqui é PAR. O viewBox é 32 e o .ico
+     carrega 16, 32 e 48 — ou seja, tudo é multiplicado por 0.5, 1 e 1.5.
+     Só com números pares os três caem em pixel inteiro; com x="7" ou
+     height="2.5" o rasterizador resolve o meio pixel com antialiasing e
+     as barras ganham uma franja escura visível a 16px.
+
+     Pelo mesmo motivo o tom fraco da última barra é uma cor sólida, e não
+     opacity="0.6": é o jade já misturado ao azul de fundo, sem canal alfa
+     para o ICO ter que resolver.
+
+     Sem borda e sem margem: a 16px qualquer respiro vira sujeira, e o iOS
+     arredonda o canto sozinho no apple-touch-icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"
+     shape-rendering="crispEdges">
+  <rect x="0" y="0"  width="32" height="32" fill="#052B47"/>
+  <rect x="6" y="6"  width="20" height="6"  fill="#B2C530"/>
+  <rect x="6" y="16" width="20" height="4"  fill="#00A180"/>
+  <rect x="6" y="24" width="12" height="4"  fill="#027269"/>
+</svg>

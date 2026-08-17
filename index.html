@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#0d1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Missão China 2026 — O Jogo</title>
+<!-- Ícones em caminho RELATIVO, não absoluto: o README promete que o jogo
+     abre direto do disco, sem servidor, e em file:// o "/favicon.ico" iria
+     procurar na raiz do sistema de arquivos. Por isso os três arquivos
+     ficam aqui na raiz do repo, ao lado deste HTML — o build-deploy.sh os
+     copia para deploy/, onde "ao lado" e "raiz do site" coincidem.
+     Os masters SVG vivem em icons/jogo/; para regerar, tools/make-icons.sh. -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game"></canvas>
+
+    <!-- ---------- HUD superior ---------- -->
+    <header id="hud">
+      <div id="hudLeft">
+        <span id="hudPlace"></span>
+        <div id="hudBar"><div id="hudBarFill"></div></div>
+        <span id="hudCount"></span>
+      </div>
+      <div id="hudRight">
+        <button id="btnMenu" aria-label="Diário de bordo">☰</button>
+      </div>
+    </header>
+
+    <!-- ---------- minimapa ---------- -->
+    <div id="minimapWrap" role="button" aria-label="minimapa">
+      <canvas id="minimap"></canvas>
+      <span id="minimapTag"></span>
+    </div>
+
+    <!-- ---------- objetivo atual ---------- -->
+    <div id="objective"><span id="objectiveText"></span></div>
+
+    <!-- ---------- foto ---------- -->
+    <figure id="photoPanel">
+      <img id="photoImg" alt="">
+      <figcaption id="photoCap"></figcaption>
+    </figure>
+
+    <div id="toast"></div>
+
+    <!-- ponte para o site irmão: o relatório completo em texto.
+         Fica sobre o canvas, então o toque nele NÃO chega ao
+         `pointerdown` do canvas que inicia a partida. -->
+    <a id="linkDoc" href="https://cintra-missao-china.netlify.app/"
+       target="_blank" rel="noopener">📖 Ler o relatório completo</a>
+
+    <!-- ---------- caixa de diálogo ---------- -->
+    <div id="dialogue">
+      <canvas id="dlgFace" width="16" height="16" aria-hidden="true"></canvas>
+      <div id="dlgName"></div>
+      <button id="dlgClose" aria-label="Sair da conversa">✕</button>
+      <p id="dlgText"></p>
+      <div id="dlgChoices"></div>
+      <div id="dlgNext">▼</div>
+    </div>
+
+    <!-- ---------- controles de toque ---------- -->
+    <div id="touch">
+      <div id="pad" aria-label="direcional">
+        <span class="cap up"></span><span class="cap down"></span>
+        <span class="cap left"></span><span class="cap right"></span>
+        <span class="cap mid"></span>
+      </div>
+      <div id="actions">
+        <button id="btnB" aria-label="correr">B</button>
+        <button id="btnA" aria-label="interagir">A</button>
+      </div>
+    </div>
+
+    <!-- ---------- painel diário / álbum ---------- -->
+    <div id="panel"><div id="panelInner"></div></div>
+
+    <!-- ---------- ficha de dados ---------- -->
+    <div id="ficha"><div id="fichaInner"></div></div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

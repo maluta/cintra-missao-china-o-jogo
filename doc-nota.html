@@ -1,0 +1,39 @@
+<!-- ============================================================
+     Ponte para o site irmão: o jogo.
+
+     Este bloco é INJETADO em deploy-doc/index.html por build-deploy.sh,
+     logo ANTES de </footer>. Não edite missao-china-2026.html à mão:
+     aquele é o arquivo do Guilherme e é substituído inteiro a cada
+     versão nova do relatório — foi assim que esta nota se perdeu uma
+     vez, quando ainda era uma barra editada dentro do documento.
+     Mantendo-a aqui, a próxima versão já sai com ela.
+
+     Por que no rodapé, e não no topo. Até a 8.6.1 isto era um banner de
+     largura inteira acima da capa, com botão pílula: a primeira coisa
+     que qualquer leitor via, antes do título do documento. Além do tom,
+     disputava lugar com a navegação que o relatório ganhou na 8.6.1
+     (#progresso, #barra e o índice #folha). Descendo para o rodapé, o
+     relatório volta a abrir exatamente como o autor desenhou, e o
+     convite só aparece para quem chegou ao fim.
+
+     Nada de vocabulário visual novo: `foot-nota` é a classe que o
+     PRÓPRIO documento usa nas duas observações do rodapé (itálico,
+     #7FA79C, .76rem), e o link copia o idioma de `a.fonte` do relatório
+     — cor de destaque com sublinhado translúcido. Só a cor muda: o
+     rodapé tem fundo --azul, onde --abacate lê melhor que --jade.
+     ============================================================ -->
+<div class="foot-nota" id="nota-jogo">
+  Estas notas também existem como jogo:
+  <a href="https://cintra-missao-china-o-jogo.netlify.app/">Missão China 2026 · O Jogo</a>
+</div>
+<style>
+  #nota-jogo a{
+    color:#B2C530; text-decoration:none;
+    border-bottom:1px solid rgba(178,197,48,.45);
+    transition:color .15s, border-color .15s;
+  }
+  #nota-jogo a:hover,
+  #nota-jogo a:focus{ color:#FFFFFF; border-bottom-color:#FFFFFF; }
+  /* Impressão: um link para um site não serve de nada no papel. */
+  @media print{ #nota-jogo{ display:none; } }
+</style>
